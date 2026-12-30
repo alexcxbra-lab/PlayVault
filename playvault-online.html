@@ -91,9 +91,15 @@ nav button.on{color:var(--pri)}
 </form>
 <div id="app" hidden>
 <section class="screen" data-tab="home">
- <div class="bank"><small id="who"></small><div class="bal" id="bal"></div><div class="line"><span id="acc"></span><button type="button" id="eye">Hide</button><button type="button" id="copy">Copy number</button></div></div>
- <div class="card"><div class="stats"><div><small>In savings</small><b id="inSave"></b></div><div><small>Cashback</small><b id="cash">V$ 0</b></div><div><small>Streak</small><b id="streak"></b></div></div></div>
- <button data-go="send">Send money</button><button class="alt" data-go="bills">Pay bills</button><button class="alt" data-go="save">Savings goals</button><button class="alt" data-go="request">Request money</button><button class="alt" data-go="notes" id="noteBtn">Notifications</button><button class="alt" data-go="rewards">Rewards</button><button class="alt" data-go="sched">Scheduled transfers</button><button class="alt" data-go="stats">Spending and limit</button><button class="alt" data-go="statement">Monthly statement</button>
+ <div class="hello"><div class="avatar" id="av"></div><div class="grow"><small id="greet"></small><b id="hName"></b></div>
+  <button class="bell" data-go="notes" aria-label="Notifications"><span data-ic="bell"></span><i id="count"></i></button></div>
+ <div class="bank"><div class="line"><span>Virtual account</span><button type="button" id="eye">Hide</button></div><small id="who"></small><div class="bal" id="bal"></div><div class="line"><span id="acc"></span><button type="button" id="copy">Copy number</button></div></div>
+ <div class="card icons" id="quick"><button data-go="send"><span data-ic="send"></span>Transfer</button><button data-go="request"><span data-ic="down"></span>Request</button><button data-go="statement"><span data-ic="file"></span>Statement</button></div>
+ <h2>Services</h2>
+ <div class="card icons"><button data-go="bills"><span data-ic="bolt"></span>Bills</button><button data-go="save"><span data-ic="target"></span>Savings</button><button data-go="sched"><span data-ic="clock"></span>Schedule</button><button data-go="stats"><span data-ic="chart"></span>Analytics</button><button data-go="rewards"><span data-ic="check"></span>Rewards</button><button data-go="card"><span data-ic="card"></span>My card</button><button data-go="history"><span data-ic="list"></span>History</button><button data-go="profile"><span data-ic="user"></span>Profile</button></div>
+ <div class="card"><h2>This month</h2><div class="stats"><div><small>Money in</small><b id="inSum"></b></div><div><small>Spent</small><b id="outSum"></b></div><div><small>In savings</small><b id="inSave"></b></div></div></div>
+ <div class="card"><div class="line"><h2>Recent transactions</h2><button class="link" data-go="history">See all</button></div><div id="recent"></div></div>
+ <div class="note">Virtual banking simulator. Nothing here is real money.</div>
 </section>
 <section class="screen" data-tab="send"><form class="card" id="send" novalidate><h2>Send money</h2>
  <input id="to" inputmode="numeric" maxlength="6" placeholder="Friend's account number" aria-label="Friend's account number">
@@ -108,7 +114,7 @@ nav button.on{color:var(--pri)}
  <input id="gName" maxlength="30" placeholder="What are you saving for?" aria-label="Goal name">
  <input id="gAmt" inputmode="numeric" placeholder="Target amount" aria-label="Target"><button id="goalBtn">Create goal</button></div><div id="goals"></div></section>
 <section class="screen" data-tab="card"><div class="bank debit"><div class="line"><b>PlayVault</b><small>VIRTUAL · NOT FOR PAYMENT</small></div><div class="num" id="cardNum"></div><div id="cardName"></div></div><button class="alt" id="cardShow">Show card number</button></section>
-<section class="screen" data-tab="rewards"><div class="card"><h2>Daily reward</h2><p>Grows each day in a row, up to V$ 220. A new day starts at midnight UTC.</p><button id="dayBtn"></button></div><div class="card"><h2>Account level</h2><p id="level"></p></div><div class="card"><h2>Achievements</h2><div id="badges"></div></div></section>
+<section class="screen" data-tab="rewards"><div class="card"><div class="stats" style="grid-template-columns:1fr 1fr"><div><small>Cashback earned</small><b id="cash">V$ 0</b></div><div><small>Streak</small><b id="streak"></b></div></div></div><div class="card"><h2>Daily reward</h2><p>Grows each day in a row, up to V$ 220. A new day starts at midnight UTC.</p><button id="dayBtn"></button></div><div class="card"><h2>Account level</h2><p id="level"></p></div><div class="card"><h2>Achievements</h2><div id="badges"></div></div></section>
 <section class="screen" data-tab="sched"><div class="card"><h2>Schedule a transfer</h2><small>Runs while the bank is open on this phone, or next time you open it.</small>
  <input id="xAcc" inputmode="numeric" maxlength="6" placeholder="Account number" aria-label="Account number"><input id="xAmt" inputmode="numeric" placeholder="Amount" aria-label="Amount">
  <input id="xWhen" type="datetime-local" aria-label="Date and time"><select id="xRep" aria-label="Repeat"><option>Once</option><option>Daily</option><option>Weekly</option><option>Monthly</option></select><button id="xBtn">Schedule</button></div><div class="card"><h2>Upcoming</h2><div id="scheds"></div></div></section>
@@ -124,7 +130,7 @@ nav button.on{color:var(--pri)}
 <section class="screen" data-tab="profile"><div class="card"><small>Your ID</small><p id="uid"></p><button class="alt" id="copyId">Copy ID</button></div>
  <div class="card"><h2>Change password</h2><input id="oldPw" type="password" placeholder="Current password" aria-label="Current password"><input id="newPw" type="password" placeholder="New password (6+)" aria-label="New password"><button id="pwBtn">Change password</button></div>
  <button class="alt" id="theme">Light / dark theme</button><button class="alt" id="out">Log out</button></section>
-<nav><button data-go="home">Home</button><button data-go="card">Card</button><button data-go="history">Activity</button><button data-go="owner" id="ownerNav" hidden>Owner</button><button data-go="profile">Profile</button></nav>
+<nav><button data-go="home"><span data-ic="home"></span>Home</button><button data-go="card"><span data-ic="card"></span>Card</button><button data-go="history"><span data-ic="list"></span>Activity</button><button data-go="owner" id="ownerNav" hidden><span data-ic="bank"></span>Owner</button><button data-go="profile"><span data-ic="user"></span>Profile</button></nav>
 </div>
 </main>
 
@@ -334,8 +340,24 @@ const line=(box,label,...acts)=>{const r=el('div','','row');r.append(el('span',l
 const file=(name,data)=>{const a=el('a');a.href=URL.createObjectURL(new Blob([data.map(r=>r.map(v=>{v=String(v);if(/^[=+@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(',')).join('\n')],{type:'text/csv'}));a.download=name;document.body.append(a);a.click();a.remove()};
 const statement=()=>{const m=$('sMonth').value,list=txs.filter(t=>month(t.at.toDate())===m),close=profile.bal-txs.filter(t=>month(t.at.toDate())>m).reduce((s,t)=>s+signed(t),0);
   return {m,list,close,open:close-list.reduce((s,t)=>s+signed(t),0)}};
+const ICONS={bank:'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18',check:'M5 13l4 4L19 7',bell:'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4',send:'M7 17L17 7M9 7h8v8',down:'M17 7L7 17M15 17H7V9',plus:'M12 5v14M5 12h14',list:'M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0',phone:'M7 3h10v18H7zM11 18h2',wifi:'M3 9a14 14 0 0118 0M6 13a9 9 0 0112 0M9 17a4 4 0 016 0',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',tv:'M3 6h18v12H3zM8 22h8',target:'M12 3a9 9 0 100 18 9 9 0 000-18M12 8a4 4 0 100 8 4 4 0 000-8',clock:'M12 3a9 9 0 100 18 9 9 0 000-18M12 7v5l3 2',chart:'M5 20v-8M12 20V4M19 20v-11',gift:'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 2 5 6 12 7M12 7c3-5 7-1 0 0',card:'M3 6h18v12H3zM3 10h18',home:'M4 11l8-7 8 7M6 10v10h12V10',user:'M12 4a4 4 0 100 8 4 4 0 000-8M4 21c1-9 15-9 16 0',file:'M6 3h9l4 4v14H6zM9 12h7M9 16h7'};
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML='<svg viewBox="0 0 24 24"><path d="'+ICONS[e.dataset.ic]+'"/></svg>');
+function home(){
+  const h=new Date().getHours(),now=month(new Date());
+  $('greet').textContent=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  $('hName').textContent=profile.name;$('av').textContent=profile.name[0].toUpperCase();
+  const show=n=>load().hide?'••••':money(n);
+  $('inSum').textContent=show(txs.filter(t=>t.to===me.uid&&t.kind!=='back'&&month(t.at.toDate())===now).reduce((a,t)=>a+t.amt,0));
+  $('outSum').textContent=show(spent(now));$('inSave').textContent=show(profile.saved||0);
+  const box=$('recent');box.textContent='';
+  txs.slice(0,4).forEach(t=>{const got=t.to===me.uid,r=el('div','','row'),i=el('span','','info');
+    i.append(el('span',(got?'From '+t.fromName:'To '+t.toName)),el('small',t.at.toDate().toLocaleString()));
+    r.append(i,el('b',(got?'+':'−')+money(t.amt),got?'in':'out'));box.append(r)});
+  if(!txs.length)box.append(el('div','No transactions yet.','empty'));
+}
 function extras(){
   if(!me||!profile)return;
+  home();
   const d=load(),now=month(new Date());
   $('bal').textContent=d.hide?'V$ ••••':money(profile.bal);$('eye').textContent=d.hide?'Show':'Hide';
   const q=$('find').value.toLowerCase();[...$('hist').children].forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(q));
@@ -415,7 +437,7 @@ function notes(){
   waiting.forEach(r=>line(box,r.fromName+' asks for '+money(r.amt),['Open',()=>go('request')]));
   txs.filter(t=>t.to===me.uid).slice(0,10).forEach(t=>line(box,'Received '+money(t.amt)+' from '+t.fromName));
   if(!box.children.length)box.append(el('div','No notifications.','empty'));
-  $('noteBtn').textContent='Notifications'+(waiting.length?' ('+waiting.length+' waiting)':'');
+  $('count').textContent=waiting.length||'';
 }
 $('qBtn').onclick=()=>run(async()=>{
   const acc=$('qAcc').value.trim(),amt=whole($('qAmt').value);
