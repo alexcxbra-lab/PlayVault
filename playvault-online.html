@@ -78,37 +78,43 @@ nav button.on{color:var(--pri)}
 </head>
 <body class="light">
 <main>
-<h1>PlayVault Bank <small>Online</small></h1>
-<p><small>Virtual money only. No real money and no real bank.</small></p>
 <div class="err" id="err" role="alert">Connecting… (internet needed)</div>
-
-<form class="card" id="auth" hidden novalidate>
-  <h2>Log in or create account</h2>
-  <input id="user" maxlength="15" autocapitalize="none" placeholder="Username" aria-label="Username">
-  <input id="pass" type="password" placeholder="Password (6+ characters)" aria-label="Password">
-  <button id="loginBtn">Log in</button>
-  <p><small>New here? Fill in the two boxes above and these:</small></p>
-  <input id="name" maxlength="30" placeholder="Your name" aria-label="Your name">
-  <input id="start" inputmode="numeric" placeholder="Starting money (blank = 10,000)" aria-label="Starting money">
-  <button type="button" class="alt" id="regBtn">Create account</button>
-  <p><small>Use a new password, not one from your email or real bank.</small></p>
+<form class="screen card" id="auth" hidden novalidate>
+ <div class="bank" style="text-align:center"><h1>PlayVault Bank</h1><small>Virtual money only. No real money and no real bank.</small></div>
+ <input id="user" maxlength="15" autocapitalize="none" placeholder="Username" aria-label="Username">
+ <input id="pass" type="password" placeholder="Password (6+ characters)" aria-label="Password">
+ <button id="loginBtn">Log in</button>
+ <p><small>New here? Fill in the two boxes above and these:</small></p>
+ <input id="name" maxlength="30" placeholder="Your name" aria-label="Your name">
+ <input id="start" inputmode="numeric" placeholder="Starting money (blank = 10,000)" aria-label="Starting money">
+ <button type="button" class="alt" id="regBtn">Create account</button>
 </form>
-
 <div id="app" hidden>
-  <div class="bank"><small id="who"></small><div class="bal" id="bal"></div><div class="line"><span id="acc"></span><button id="copy">Copy number</button></div></div>
-  <form class="card" id="send" novalidate><h2>Send money</h2>
-    <input id="to" inputmode="numeric" maxlength="6" placeholder="Friend's account number" aria-label="Friend's account number">
-    <input id="amt" inputmode="numeric" placeholder="Amount" aria-label="Amount">
-    <input id="memo" maxlength="40" placeholder="Note (optional)" aria-label="Note">
-    <button id="sendBtn">Send</button></form>
-  <div class="card"><h2>Transactions</h2><div id="hist"></div></div>
-  <div id="owner" hidden>
-    <h2>Bank owner panel</h2>
-    <div class="card"><h2>All players</h2><div id="players"></div></div>
-    <div class="card"><h2>Latest transactions</h2><div id="allTx"></div></div>
-  </div>
-  <div class="card"><small>Your ID (needed once to become owner)</small><p id="uid"></p><button class="alt" id="copyId">Copy ID</button></div>
-  <button class="alt" id="out">Log out</button>
+<section class="screen" data-tab="home">
+ <div class="bank"><small id="who"></small><div class="bal" id="bal"></div><div class="line"><span id="acc"></span><button type="button" id="copy">Copy number</button></div></div>
+ <div class="card"><div class="stats"><div><small>In savings</small><b id="inSave"></b></div><div><small>Cashback</small><b id="cash">V$ 0</b></div><div><small>Streak</small><b id="streak"></b></div></div></div>
+ <button data-go="send">Send money</button><button class="alt" data-go="bills">Pay bills</button><button class="alt" data-go="save">Savings goals</button><button class="alt" data-go="rewards">Daily reward</button>
+</section>
+<section class="screen" data-tab="send"><form class="card" id="send" novalidate><h2>Send money</h2>
+ <input id="to" inputmode="numeric" maxlength="6" placeholder="Friend's account number" aria-label="Friend's account number">
+ <input id="amt" inputmode="numeric" placeholder="Amount" aria-label="Amount">
+ <input id="memo" maxlength="40" placeholder="Note (optional)" aria-label="Note">
+ <button id="sendBtn">Send</button></form></section>
+<section class="screen" data-tab="bills"><div class="card"><h2>Airtime, data and bills</h2><small>Pretend purchases. 2% virtual cashback.</small>
+ <select id="bType" aria-label="Bill type"><option>Airtime</option><option>Data</option><option>Electricity</option><option>TV subscription</option></select>
+ <input id="bRef" maxlength="20" placeholder="Made-up phone or meter number" aria-label="Number">
+ <input id="bAmt" inputmode="numeric" placeholder="Amount" aria-label="Amount"><button id="billBtn">Pay</button></div></section>
+<section class="screen" data-tab="save"><div class="card"><h2>New goal</h2>
+ <input id="gName" maxlength="30" placeholder="What are you saving for?" aria-label="Goal name">
+ <input id="gAmt" inputmode="numeric" placeholder="Target amount" aria-label="Target"><button id="goalBtn">Create goal</button></div><div id="goals"></div></section>
+<section class="screen" data-tab="card"><div class="bank debit"><div class="line"><b>PlayVault</b><small>VIRTUAL · NOT FOR PAYMENT</small></div><div class="num" id="cardNum"></div><div id="cardName"></div></div><button class="alt" id="cardShow">Show card number</button></section>
+<section class="screen" data-tab="rewards"><div class="card"><h2>Daily reward</h2><p>Grows each day in a row, up to V$ 220. A new day starts at midnight UTC.</p><button id="dayBtn"></button></div></section>
+<section class="screen" data-tab="history"><div class="card"><h2>Transactions</h2><div id="hist"></div></div></section>
+<section class="screen" data-tab="owner"><div id="owner" hidden><h2>Bank owner panel</h2>
+ <div class="card"><h2>All players</h2><div id="players"></div></div><div class="card"><h2>Latest transactions</h2><div id="allTx"></div></div></div></section>
+<section class="screen" data-tab="profile"><div class="card"><small>Your ID</small><p id="uid"></p><button class="alt" id="copyId">Copy ID</button></div>
+ <button class="alt" id="theme">Light / dark theme</button><button class="alt" id="out">Log out</button></section>
+<nav><button data-go="home">Home</button><button data-go="card">Card</button><button data-go="history">Activity</button><button data-go="owner" id="ownerNav" hidden>Owner</button><button data-go="profile">Profile</button></nav>
 </div>
 </main>
 
@@ -158,6 +164,7 @@ function listen(ref,fn){stops.push(F.onSnapshot(ref,fn,e=>say(explain(e))))}
 function rows(box,snap){
   box.textContent='';
   const list=snap.docs.map(d=>d.data({serverTimestamps:'estimate'})).sort((a,b)=>b.at.toMillis()-a.at.toMillis());
+  if(box===$('hist'))$('cash').textContent=money(list.reduce((s,t)=>s+(t.back||0),0));
   if(!list.length)box.append(el('div','No transactions yet.','empty'));
   list.forEach(t=>{
     const all=box===$('allTx'),got=t.to===me.uid,r=el('div','','row'),i=el('span','','info');
@@ -169,10 +176,10 @@ function watch(){
   stop();$('uid').textContent=me.uid;
   listen(F.doc(db,'users',me.uid),async s=>{
     if(!s.exists()){if(!registering){try{await createProfile($('user').value.trim()||'Player',10000)}catch(e){say(explain(e))}}return}
-    profile=s.data();
+    profile=s.data({serverTimestamps:'estimate'});
     if(profile.status==='banned'){say('You have been banned by the bank owner.');stop();return U.signOut(auth)}
     $('auth').hidden=true;$('app').hidden=false;
-    $('who').textContent=profile.name+(profile.status==='frozen'?' · FROZEN':'');$('bal').textContent=money(profile.bal);$('acc').textContent='Acct '+profile.acc;
+    $('who').textContent=profile.name+(profile.status==='frozen'?' · FROZEN':'');$('bal').textContent=money(profile.bal);$('acc').textContent='Acct '+profile.acc;draw();
   });
   listen(F.query(F.collection(db,'txs'),F.where('parties','array-contains',me.uid)),s=>rows($('hist'),s));
   F.getDoc(F.doc(db,'admins',me.uid)).then(a=>{if(a.exists())ownerPanel()}).catch(()=>{});
@@ -202,12 +209,12 @@ $('send').onsubmit=e=>{e.preventDefault();run(async()=>{
 })};
 
 function ownerPanel(){
-  $('owner').hidden=false;
+  $('owner').hidden=false;$('ownerNav').hidden=false;
   listen(F.collection(db,'users'),s=>{
     const box=$('players');box.textContent='';
     s.docs.forEach(d=>{
       const u=d.data(),c=el('div','','row'),i=el('span','','info'),ref=F.doc(db,'users',d.id);
-      i.append(el('span',u.name+' · '+money(u.bal)),el('small',u.acc+' · '+(u.status||'active')));
+      i.append(el('span',u.name+' · '+money(u.bal)),el('small',u.acc+' · '+(u.status||'active')+' · saved '+money(u.saved||0)));
       const add=(text,fn)=>{const b=el('button',text,'small alt');b.type='button';b.onclick=()=>run(fn);i.append(b)};
       add(u.status==='frozen'?'Unfreeze':'Freeze',()=>F.updateDoc(ref,{status:u.status==='frozen'?'':'frozen'}));
       if(d.id!==me.uid)add(u.status==='banned'?'Unban':'Ban',async()=>{if(u.status==='banned'||confirm('Ban '+u.name+'?'))await F.updateDoc(ref,{status:u.status==='banned'?'':'banned'})});
@@ -224,9 +231,76 @@ $('copy').onclick=()=>copy(profile.acc);$('copyId').onclick=()=>copy(me.uid);
 $('out').onclick=()=>U.signOut(auth);
 U.onAuthStateChanged(auth,user=>{
   me=user;
-  if(!user){stop();profile=null;$('app').hidden=true;$('owner').hidden=true;$('auth').hidden=false;['hist','players','allTx'].forEach(i=>$(i).textContent='');if($('err').textContent.startsWith('Connecting'))say('');return}
+  if(!user){stop();profile=null;$('app').hidden=true;$('owner').hidden=true;$('ownerNav').hidden=true;document.querySelectorAll('[data-tab]').forEach(s=>s.hidden=s.dataset.tab!=='home');$('cash').textContent='V$ 0';$('auth').hidden=false;['hist','players','allTx'].forEach(i=>$(i).textContent='');if($('err').textContent.startsWith('Connecting'))say('');return}
   say('');if(!registering)watch();
 });
+
+let showCard=false;
+const go=t=>{document.querySelectorAll('[data-tab]').forEach(s=>s.hidden=s.dataset.tab!==t);document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.go===t?'on':'');scrollTo(0,0)};
+document.querySelectorAll('[data-go]').forEach(b=>{b.type='button';b.onclick=()=>go(b.dataset.go)});
+go('home');
+const userRef=()=>F.doc(db,'users',me.uid),day=d=>d.toISOString().slice(0,10);
+function bankTx(kind,amt,label,extra={},back=0){
+  const b=F.writeBatch(db),t=F.doc(F.collection(db,'txs')),inward=kind==='back'||kind==='daily';
+  const from=inward?'bank':me.uid,to=inward?me.uid:'bank';
+  b.set(t,{from,to,amt,fromName:inward?label:profile.name,toName:inward?profile.name:label,note:back?'cashback '+money(back):'',parties:[from,to],at:F.serverTimestamp(),kind,back});
+  b.update(userRef(),{bal:F.increment(inward?amt:back-amt),last:t.id,...extra});
+  return b.commit();
+}
+const active=()=>profile.status?(say('Your account is frozen.'),false):true;
+function draw(){
+  const goals=profile.goals||[],card='0000 9'+profile.acc.slice(0,3)+' '+profile.acc.slice(3)+'0 0000';
+  $('inSave').textContent=money(profile.saved||0);$('streak').textContent=(profile.streak||0)+' day(s)';
+  $('cardNum').textContent=showCard?card:'•••• •••• •••• '+card.slice(-4);
+  $('cardShow').textContent=showCard?'Hide card number':'Show card number';
+  $('cardName').textContent=profile.name.toUpperCase();
+  const done=profile.dayAt&&day(profile.dayAt.toDate())===day(new Date());
+  $('dayBtn').disabled=!!done;$('dayBtn').textContent=done?'Claimed today':'Claim reward';
+  const box=$('goals');box.textContent='';
+  if(!goals.length)box.append(el('div','No savings goals yet.','empty'));
+  goals.forEach(g=>{
+    const c=el('div','','card'),bar=el('div','','bar'),fill=el('i');fill.style.width=Math.min(100,g.saved/g.target*100)+'%';bar.append(fill);
+    c.append(el('h2',g.name),el('small',money(g.saved)+' of '+money(g.target)),bar);
+    const add=(text,fn)=>{const b=el('button',text,'small');b.type='button';b.onclick=()=>run(fn);c.append(b)};
+    if(g.saved<g.target)add('Save money',async()=>{
+      if(!active())return;const n=whole(prompt('Save how much?')||'');
+      if(!(n>0))return;if(n>g.target-g.saved||n>profile.bal)return say('That is more than you need or have.');
+      await bankTx('save',n,'Savings: '+g.name,{saved:F.increment(n),goals:profile.goals.map(x=>x.id===g.id?{...x,saved:x.saved+n}:x)});
+    });
+    add('Close goal',async()=>{
+      if(!active()||!confirm('Close this goal? Saved money returns to your balance.'))return;
+      const rest=profile.goals.filter(x=>x.id!==g.id);
+      if(g.saved)await bankTx('back',g.saved,'Returned: '+g.name,{saved:F.increment(-g.saved),goals:rest});
+      else await F.updateDoc(userRef(),{goals:rest});
+    });
+    box.append(c);
+  });
+}
+$('goalBtn').onclick=()=>run(async()=>{
+  const name=$('gName').value.trim(),target=whole($('gAmt').value);
+  if(!name||!(target>0))return say('Enter a name and a target amount.');
+  if(!active())return;
+  await F.updateDoc(userRef(),{goals:[...(profile.goals||[]),{id:Date.now(),name,target,saved:0}]});
+  $('gName').value=$('gAmt').value='';say('Goal created.');
+});
+$('billBtn').onclick=()=>run(async()=>{
+  const ref=$('bRef').value.trim(),n=whole($('bAmt').value),type=$('bType').value;
+  if(!ref||!(n>0))return say('Fill in the number and amount.');
+  if(!active())return;if(n>profile.bal)return say('Not enough balance.');
+  if(!confirm('Pay '+money(n)+' for '+type+'?'))return;
+  await bankTx('bill',n,type+' '+ref,{},Math.floor(n/50));
+  $('bRef').value=$('bAmt').value='';say(type+' paid.');
+});
+$('dayBtn').onclick=()=>run(async()=>{
+  if(!active())return;
+  const y=new Date(Date.now()-864e5),streak=profile.dayAt&&day(profile.dayAt.toDate())===day(y)?(profile.streak||0)+1:1;
+  const n=streak<7?80+20*streak:220;
+  await bankTx('daily',n,'Daily reward',{dayAt:F.serverTimestamp(),streak});
+  say('You got '+money(n)+'.');
+});
+$('cardShow').onclick=()=>{showCard=!showCard;draw()};
+$('theme').onclick=()=>{const l=document.body.classList.toggle('light');try{localStorage.setItem('pv-light',l?'1':'0')}catch(e){}};
+try{if(localStorage.getItem('pv-light')==='0')document.body.classList.remove('light')}catch(e){}
 }catch(e){say('Could not connect. Check your internet and reopen the app. ('+e.message+')')}
 </script>
 </body>
