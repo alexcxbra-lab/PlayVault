@@ -91,15 +91,15 @@ nav button.on{color:var(--pri)}
 </form>
 <div id="app" hidden>
 <section class="screen" data-tab="home">
- <div class="bank"><small id="who"></small><div class="bal" id="bal"></div><div class="line"><span id="acc"></span><button type="button" id="copy">Copy number</button></div></div>
+ <div class="bank"><small id="who"></small><div class="bal" id="bal"></div><div class="line"><span id="acc"></span><button type="button" id="eye">Hide</button><button type="button" id="copy">Copy number</button></div></div>
  <div class="card"><div class="stats"><div><small>In savings</small><b id="inSave"></b></div><div><small>Cashback</small><b id="cash">V$ 0</b></div><div><small>Streak</small><b id="streak"></b></div></div></div>
- <button data-go="send">Send money</button><button class="alt" data-go="bills">Pay bills</button><button class="alt" data-go="save">Savings goals</button><button class="alt" data-go="rewards">Daily reward</button>
+ <button data-go="send">Send money</button><button class="alt" data-go="bills">Pay bills</button><button class="alt" data-go="save">Savings goals</button><button class="alt" data-go="rewards">Rewards</button><button class="alt" data-go="sched">Scheduled transfers</button><button class="alt" data-go="stats">Spending and limit</button><button class="alt" data-go="statement">Monthly statement</button>
 </section>
 <section class="screen" data-tab="send"><form class="card" id="send" novalidate><h2>Send money</h2>
  <input id="to" inputmode="numeric" maxlength="6" placeholder="Friend's account number" aria-label="Friend's account number">
  <input id="amt" inputmode="numeric" placeholder="Amount" aria-label="Amount">
  <input id="memo" maxlength="40" placeholder="Note (optional)" aria-label="Note">
- <button id="sendBtn">Send</button></form></section>
+ <button id="sendBtn">Send</button><button type="button" class="alt" id="addBtn">Save this contact</button></form><div class="card"><h2>Saved contacts</h2><div id="people"></div></div></section>
 <section class="screen" data-tab="bills"><div class="card"><h2>Airtime, data and bills</h2><small>Pretend purchases. 2% virtual cashback.</small>
  <select id="bType" aria-label="Bill type"><option>Airtime</option><option>Data</option><option>Electricity</option><option>TV subscription</option></select>
  <input id="bRef" maxlength="20" placeholder="Made-up phone or meter number" aria-label="Number">
@@ -108,11 +108,18 @@ nav button.on{color:var(--pri)}
  <input id="gName" maxlength="30" placeholder="What are you saving for?" aria-label="Goal name">
  <input id="gAmt" inputmode="numeric" placeholder="Target amount" aria-label="Target"><button id="goalBtn">Create goal</button></div><div id="goals"></div></section>
 <section class="screen" data-tab="card"><div class="bank debit"><div class="line"><b>PlayVault</b><small>VIRTUAL · NOT FOR PAYMENT</small></div><div class="num" id="cardNum"></div><div id="cardName"></div></div><button class="alt" id="cardShow">Show card number</button></section>
-<section class="screen" data-tab="rewards"><div class="card"><h2>Daily reward</h2><p>Grows each day in a row, up to V$ 220. A new day starts at midnight UTC.</p><button id="dayBtn"></button></div></section>
-<section class="screen" data-tab="history"><div class="card"><h2>Transactions</h2><div id="hist"></div></div></section>
+<section class="screen" data-tab="rewards"><div class="card"><h2>Daily reward</h2><p>Grows each day in a row, up to V$ 220. A new day starts at midnight UTC.</p><button id="dayBtn"></button></div><div class="card"><h2>Account level</h2><p id="level"></p></div><div class="card"><h2>Achievements</h2><div id="badges"></div></div></section>
+<section class="screen" data-tab="sched"><div class="card"><h2>Schedule a transfer</h2><small>Runs while the bank is open on this phone, or next time you open it.</small>
+ <input id="xAcc" inputmode="numeric" maxlength="6" placeholder="Account number" aria-label="Account number"><input id="xAmt" inputmode="numeric" placeholder="Amount" aria-label="Amount">
+ <input id="xWhen" type="datetime-local" aria-label="Date and time"><select id="xRep" aria-label="Repeat"><option>Once</option><option>Daily</option><option>Weekly</option><option>Monthly</option></select><button id="xBtn">Schedule</button></div><div class="card"><h2>Upcoming</h2><div id="scheds"></div></div></section>
+<section class="screen" data-tab="stats"><div class="card"><h2>Monthly spending limit</h2><p id="limText"></p><input id="limAmt" inputmode="numeric" placeholder="New limit (0 removes it)" aria-label="Limit"><button id="limBtn">Set limit</button></div>
+ <div class="card"><h2>This month by type</h2><div id="chart"></div></div><div class="card"><h2>Last 6 months</h2><div id="trend"></div></div></section>
+<section class="screen" data-tab="statement"><div class="card"><h2>Monthly statement</h2><select id="sMonth" aria-label="Month"></select><div id="sBox"></div><button id="dlBtn">Download as CSV</button></div></section>
+<section class="screen" data-tab="history"><div class="card"><h2>Transactions</h2><input id="find" type="search" placeholder="Search. Tap a result for its receipt." aria-label="Search"><div id="hist"></div></div></section>
 <section class="screen" data-tab="owner"><div id="owner" hidden><h2>Bank owner panel</h2>
- <div class="card"><h2>All players</h2><div id="players"></div></div><div class="card"><h2>Latest transactions</h2><div id="allTx"></div></div></div></section>
+ <button type="button" id="bonusBtn">Bonus for everyone</button><button type="button" class="alt" id="reportBtn">Download report</button><div class="card"><h2>All players</h2><div id="players"></div></div><div class="card"><h2>Latest transactions</h2><div id="allTx"></div></div></div></section>
 <section class="screen" data-tab="profile"><div class="card"><small>Your ID</small><p id="uid"></p><button class="alt" id="copyId">Copy ID</button></div>
+ <div class="card"><h2>Change password</h2><input id="oldPw" type="password" placeholder="Current password" aria-label="Current password"><input id="newPw" type="password" placeholder="New password (6+)" aria-label="New password"><button id="pwBtn">Change password</button></div>
  <button class="alt" id="theme">Light / dark theme</button><button class="alt" id="out">Log out</button></section>
 <nav><button data-go="home">Home</button><button data-go="card">Card</button><button data-go="history">Activity</button><button data-go="owner" id="ownerNav" hidden>Owner</button><button data-go="profile">Profile</button></nav>
 </div>
@@ -161,14 +168,17 @@ $('regBtn').onclick=()=>run(async()=>{
 
 function stop(){stops.forEach(s=>s());stops=[]}
 function listen(ref,fn){stops.push(F.onSnapshot(ref,fn,e=>say(explain(e))))}
+let txs=[],players=[];
 function rows(box,snap){
   box.textContent='';
   const list=snap.docs.map(d=>d.data({serverTimestamps:'estimate'})).sort((a,b)=>b.at.toMillis()-a.at.toMillis());
+  if(box===$('hist')){txs=list;setTimeout(extras)}
   if(box===$('hist'))$('cash').textContent=money(list.reduce((s,t)=>s+(t.back||0),0));
   if(!list.length)box.append(el('div','No transactions yet.','empty'));
   list.forEach(t=>{
     const all=box===$('allTx'),got=t.to===me.uid,r=el('div','','row'),i=el('span','','info');
     i.append(el('span',all?t.fromName+' → '+t.toName:(got?'From '+t.fromName:'To '+t.toName)+(t.note?' ('+t.note+')':'')),el('small',t.at.toDate().toLocaleString()));
+    r.classList.add('tap');r.onclick=()=>alert('Receipt (virtual)\nFrom: '+t.fromName+'\nTo: '+t.toName+'\nAmount: '+money(t.amt)+(t.note?'\nNote: '+t.note:'')+'\nDate: '+t.at.toDate().toLocaleString());
     r.append(i,el('b',(all?'':got?'+':'−')+money(t.amt),all?'':got?'in':'out'));box.append(r);
   });
 }
@@ -179,7 +189,7 @@ function watch(){
     profile=s.data({serverTimestamps:'estimate'});
     if(profile.status==='banned'){say('You have been banned by the bank owner.');stop();return U.signOut(auth)}
     $('auth').hidden=true;$('app').hidden=false;
-    $('who').textContent=profile.name+(profile.status==='frozen'?' · FROZEN':'');$('bal').textContent=money(profile.bal);$('acc').textContent='Acct '+profile.acc;draw();
+    $('who').textContent=profile.name+(profile.status==='frozen'?' · FROZEN':'');$('bal').textContent=money(profile.bal);$('acc').textContent='Acct '+profile.acc;draw();extras();
   });
   listen(F.query(F.collection(db,'txs'),F.where('parties','array-contains',me.uid)),s=>rows($('hist'),s));
   F.getDoc(F.doc(db,'admins',me.uid)).then(a=>{if(a.exists())ownerPanel()}).catch(()=>{});
@@ -199,7 +209,7 @@ $('send').onsubmit=e=>{e.preventDefault();run(async()=>{
   if(to===profile.acc)return say('That is your own account.');
   if(!(amt>0))return say('Enter a whole amount above 0.');
   if(profile.status)return say('Your account is frozen.');
-  if(amt>profile.bal)return say('Not enough balance.');
+  if(amt>profile.bal)return say('Not enough balance.');if(over(amt))return say('This would pass your monthly limit.');
   const found=await F.getDoc(F.doc(db,'accounts',to));
   if(!found.exists())return say('No account with that number.');
   const d=found.data();
@@ -211,7 +221,7 @@ $('send').onsubmit=e=>{e.preventDefault();run(async()=>{
 function ownerPanel(){
   $('owner').hidden=false;$('ownerNav').hidden=false;
   listen(F.collection(db,'users'),s=>{
-    const box=$('players');box.textContent='';
+    const box=$('players');box.textContent='';players=s.docs.map(d=>({id:d.id,...d.data()}));
     s.docs.forEach(d=>{
       const u=d.data(),c=el('div','','row'),i=el('span','','info'),ref=F.doc(db,'users',d.id);
       i.append(el('span',u.name+' · '+money(u.bal)),el('small',u.acc+' · '+(u.status||'active')+' · saved '+money(u.saved||0)));
@@ -220,6 +230,7 @@ function ownerPanel(){
       if(d.id!==me.uid)add(u.status==='banned'?'Unban':'Ban',async()=>{if(u.status==='banned'||confirm('Ban '+u.name+'?'))await F.updateDoc(ref,{status:u.status==='banned'?'':'banned'})});
       add('Give',async()=>{const n=whole(prompt('Give how much?')||'');if(n>0)await move('bank',d.id,n,'Bank owner',u.name,'')});
       add('Take',async()=>{const n=whole(prompt('Take how much?')||'');if(n>0&&n<=u.bal)await move(d.id,'bank',n,u.name,'Bank owner','');else if(n)say('They only have '+money(u.bal)+'.')});
+      add('Rename',async()=>{const n=(prompt('New name',u.name)||'').trim().slice(0,30);if(n.length<2)return;await F.updateDoc(ref,{name:n});await F.updateDoc(F.doc(db,'accounts',u.acc),{name:n})});
       c.append(i);box.append(c);
     });
   });
@@ -231,7 +242,7 @@ $('copy').onclick=()=>copy(profile.acc);$('copyId').onclick=()=>copy(me.uid);
 $('out').onclick=()=>U.signOut(auth);
 U.onAuthStateChanged(auth,user=>{
   me=user;
-  if(!user){stop();profile=null;$('app').hidden=true;$('owner').hidden=true;$('ownerNav').hidden=true;document.querySelectorAll('[data-tab]').forEach(s=>s.hidden=s.dataset.tab!=='home');$('cash').textContent='V$ 0';$('auth').hidden=false;['hist','players','allTx'].forEach(i=>$(i).textContent='');if($('err').textContent.startsWith('Connecting'))say('');return}
+  if(!user){stop();profile=null;txs=[];players=[];$('app').hidden=true;$('owner').hidden=true;$('ownerNav').hidden=true;document.querySelectorAll('[data-tab]').forEach(s=>s.hidden=s.dataset.tab!=='home');$('cash').textContent='V$ 0';$('auth').hidden=false;['hist','players','allTx'].forEach(i=>$(i).textContent='');if($('err').textContent.startsWith('Connecting'))say('');return}
   say('');if(!registering)watch();
 });
 
@@ -286,7 +297,7 @@ $('goalBtn').onclick=()=>run(async()=>{
 $('billBtn').onclick=()=>run(async()=>{
   const ref=$('bRef').value.trim(),n=whole($('bAmt').value),type=$('bType').value;
   if(!ref||!(n>0))return say('Fill in the number and amount.');
-  if(!active())return;if(n>profile.bal)return say('Not enough balance.');
+  if(!active())return;if(n>profile.bal)return say('Not enough balance.');if(over(n))return say('This would pass your monthly limit.');
   if(!confirm('Pay '+money(n)+' for '+type+'?'))return;
   await bankTx('bill',n,type+' '+ref,{},Math.floor(n/50));
   $('bRef').value=$('bAmt').value='';say(type+' paid.');
@@ -301,6 +312,74 @@ $('dayBtn').onclick=()=>run(async()=>{
 $('cardShow').onclick=()=>{showCard=!showCard;draw()};
 $('theme').onclick=()=>{const l=document.body.classList.toggle('light');try{localStorage.setItem('pv-light',l?'1':'0')}catch(e){}};
 try{if(localStorage.getItem('pv-light')==='0')document.body.classList.remove('light')}catch(e){}
+
+const load=()=>{try{return JSON.parse(localStorage.getItem('pv-'+me.uid))||{}}catch(e){return {}}};
+const keep=(k,v)=>{const d=load();d[k]=v;try{localStorage.setItem('pv-'+me.uid,JSON.stringify(d))}catch(e){say('This phone could not save that.')}extras()};
+const month=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const spends=t=>t.from===me.uid&&t.kind!=='save'&&!(t.to==='bank'&&!t.kind);
+const spent=m=>txs.filter(t=>spends(t)&&month(t.at.toDate())===m).reduce((s,t)=>s+t.amt,0);
+const over=n=>{const l=load().limit;return l>0&&spent(month(new Date()))+n>l};
+const signed=t=>t.to===me.uid?t.amt:(t.back||0)-t.amt;
+const bar=(box,label,v,max)=>{const b=el('div','','bar'),f=el('i');f.style.width=Math.min(100,max?v/max*100:0)+'%';b.append(f);box.append(el('small',label),b)};
+const line=(box,label,...acts)=>{const r=el('div','','row');r.append(el('span',label,'info'));acts.forEach(([text,fn])=>{const b=el('button',text,'small alt');b.type='button';b.onclick=fn;r.append(b)});box.append(r)};
+const file=(name,data)=>{const a=el('a');a.href=URL.createObjectURL(new Blob([data.map(r=>r.map(v=>{v=String(v);if(/^[=+@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(',')).join('\n')],{type:'text/csv'}));a.download=name;document.body.append(a);a.click();a.remove()};
+const statement=()=>{const m=$('sMonth').value,list=txs.filter(t=>month(t.at.toDate())===m),close=profile.bal-txs.filter(t=>month(t.at.toDate())>m).reduce((s,t)=>s+signed(t),0);
+  return {m,list,close,open:close-list.reduce((s,t)=>s+signed(t),0)}};
+function extras(){
+  if(!me||!profile)return;
+  const d=load(),now=month(new Date());
+  $('bal').textContent=d.hide?'V$ ••••':money(profile.bal);$('eye').textContent=d.hide?'Show':'Hide';
+  const q=$('find').value.toLowerCase();[...$('hist').children].forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(q));
+  const people=$('people');people.textContent='';
+  (d.people||[]).forEach(p=>line(people,p.name+' · '+p.acc,['Use',()=>{$('to').value=p.acc;scrollTo(0,0)}],['Remove',()=>keep('people',d.people.filter(x=>x.acc!==p.acc))]));
+  if(!(d.people||[]).length)people.append(el('div','No saved contacts yet.','empty'));
+  const sc=$('scheds');sc.textContent='';
+  (d.sched||[]).forEach(x=>line(sc,money(x.amt)+' to '+x.acc+' · '+x.repeat+' · '+new Date(x.at).toLocaleString(),['Cancel',()=>keep('sched',d.sched.filter(y=>y.id!==x.id))]));
+  if(!(d.sched||[]).length)sc.append(el('div','Nothing scheduled.','empty'));
+  $('limText').textContent='Spent this month: '+money(spent(now))+(d.limit?' of '+money(d.limit):' (no limit set)');
+  const cats={};txs.filter(t=>spends(t)&&month(t.at.toDate())===now).forEach(t=>{const c=t.kind==='bill'?(t.toName.startsWith('TV')?'TV':t.toName.split(' ')[0]):'Transfers';cats[c]=(cats[c]||0)+t.amt});
+  $('chart').textContent='';Object.entries(cats).forEach(([c,v])=>bar($('chart'),c+': '+money(v),v,Math.max(...Object.values(cats))));
+  const t0=new Date(),ms=[5,4,3,2,1,0].map(n=>month(new Date(t0.getFullYear(),t0.getMonth()-n,1))),tot=ms.map(spent);
+  $('trend').textContent='';ms.forEach((m,i)=>bar($('trend'),m+': '+money(tot[i]),tot[i],Math.max(...tot,1)));
+  const sel=$('sMonth'),old=sel.value,months=[...new Set([now,...txs.map(t=>month(t.at.toDate()))])].sort().reverse();
+  sel.textContent='';months.forEach(m=>sel.append(el('option',m)));sel.value=months.includes(old)?old:now;
+  const s=statement();$('sBox').textContent='';line($('sBox'),'Opening: '+money(s.open));line($('sBox'),'Closing: '+money(s.close));line($('sBox'),'Transactions: '+s.list.length);
+  const paid=txs.filter(t=>t.from===me.uid&&t.kind!=='save').length,L=paid>=30?'Platinum':paid>=15?'Gold':paid>=5?'Silver':'Bronze';
+  $('level').textContent=L+' · '+paid+' payments made';
+  $('badges').textContent='';
+  [['First transfer',txs.some(t=>t.from===me.uid&&t.to!=='bank')],['Bill payer: 3 bills',txs.filter(t=>t.kind==='bill').length>=3],['Goal getter: fill a goal',(profile.goals||[]).some(g=>g.saved>=g.target)],['7-day streak',profile.streak>=7],['Big balance: V$ 20,000',profile.bal>=20000]].forEach(([n,got])=>line($('badges'),(got?'✅ ':'🔒 ')+n));
+}
+$('find').oninput=extras;$('sMonth').onchange=extras;
+$('eye').onclick=()=>keep('hide',!load().hide);
+$('addBtn').onclick=()=>run(async()=>{
+  const acc=$('to').value.trim();if(!/^\d{6}$/.test(acc)||acc===profile.acc)return say("Enter a friend's account number.");
+  const f=await F.getDoc(F.doc(db,'accounts',acc));if(!f.exists())return say('No account with that number.');
+  keep('people',[...(load().people||[]).filter(p=>p.acc!==acc),{acc,name:f.data().name}]);say('Contact saved.');
+});
+$('xBtn').onclick=()=>{
+  const acc=$('xAcc').value.trim(),amt=whole($('xAmt').value),at=new Date($('xWhen').value).getTime();
+  if(!/^\d{6}$/.test(acc)||acc===profile.acc||!(amt>0)||!(at>Date.now()))return say('Enter a friend, an amount and a future time.');
+  if(!confirm('Schedule '+money(amt)+' to '+acc+'?'))return;
+  keep('sched',[...(load().sched||[]),{id:Date.now(),acc,amt,at,repeat:$('xRep').value}]);say('Scheduled.');
+};
+setInterval(()=>{if(!me||!profile||busy)return;const list=load().sched||[],x=list.find(y=>y.at<=Date.now());if(!x)return;
+  run(async()=>{
+    const f=await F.getDoc(F.doc(db,'accounts',x.acc));
+    const d=new Date(x.at);do{if(x.repeat==='Daily')d.setDate(d.getDate()+1);else if(x.repeat==='Weekly')d.setDate(d.getDate()+7);else d.setMonth(d.getMonth()+1)}while(x.repeat!=='Once'&&d<=Date.now());
+    keep('sched',x.repeat==='Once'?list.filter(y=>y.id!==x.id):list.map(y=>y.id===x.id?{...x,at:d.getTime()}:y));
+    if(!f.exists()||profile.status||x.amt>profile.bal||over(x.amt))return say('A scheduled transfer of '+money(x.amt)+' could not be sent.');
+    await move(me.uid,f.data().uid,x.amt,profile.name,f.data().name,'scheduled');say('Scheduled transfer sent: '+money(x.amt));
+  });
+},15000);
+$('limBtn').onclick=()=>{const v=$('limAmt').value.trim(),n=whole(v);if(!(n>=0))return say('Enter a whole amount.');keep('limit',n);$('limAmt').value='';say('Limit updated.')};
+$('dlBtn').onclick=()=>{const s=statement();file('playvault-'+s.m+'.csv',[['Date','From','To','Amount'],...s.list.map(t=>[t.at.toDate().toLocaleString(),t.fromName,t.toName,signed(t)]),['Opening','','',s.open],['Closing','','',s.close]])};
+$('pwBtn').onclick=()=>run(async()=>{
+  if($('newPw').value.length<6)return say('New password needs at least 6 characters.');
+  await U.reauthenticateWithCredential(me,U.EmailAuthProvider.credential(me.email,$('oldPw').value));
+  await U.updatePassword(me,$('newPw').value);$('oldPw').value=$('newPw').value='';say('Password changed.');
+});
+$('bonusBtn').onclick=()=>run(async()=>{const n=whole(prompt('Give everyone how much?')||'');if(!(n>0)||!confirm('Give '+money(n)+' to every player?'))return;for(const u of players)if(u.status!=='banned')await move('bank',u.id,n,'Bank bonus',u.name,'');say('Bonus given.')});
+$('reportBtn').onclick=()=>file('playvault-players.csv',[['Account','Name','Status','Balance','Saved'],...players.map(u=>[u.acc,u.name,u.status||'active',u.bal,u.saved||0])]);
 }catch(e){say('Could not connect. Check your internet and reopen the app. ('+e.message+')')}
 </script>
 </body>
