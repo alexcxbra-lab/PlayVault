@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlayVault Bank Online</title>
+<style>
+:root{--bg:#f2f5fc;--card:#fff;--field:#e7edf9;--ink:#10203f;--mute:#5b6783;--pri:#1f5fd6;--navy:#0b2a6f}
+body:not(.light){--bg:#0b1224;--card:#141e36;--field:#213052;--ink:#eef2ff;--mute:#9fadcc;--pri:#6f9dff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:430px;margin:auto;padding:16px 16px 90px;overflow-wrap:anywhere}
+h1{font-size:22px;margin:6px 0}h2{font-size:16px;margin:0 0 8px}p{margin:6px 0}
+small{color:var(--mute)}
+input,select,button{width:100%;padding:13px;border-radius:12px;border:0;font-size:16px;margin-top:8px;font-family:inherit}
+input,select{background:var(--field);color:var(--ink);min-width:0}
+button{background:var(--pri);color:#fff;font-weight:600;cursor:pointer;transition:transform .1s,opacity .2s}
+button:active{transform:scale(.97)}button:disabled{opacity:.6}
+button.alt{background:var(--field);color:var(--ink)}
+button.danger{background:#d33f49}
+.small{width:auto;padding:8px 12px;font-size:13px;margin:6px 6px 0 0}
+.link{width:auto;background:none;color:var(--pri);margin:0;padding:6px 0;font-size:14px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px #0b2a6f14}
+.screen{animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.line h2{margin:0}
+.hello{display:flex;align-items:center;gap:10px;margin-bottom:14px}.hello b,.hello small{display:block}.grow{flex:1;min-width:0}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--navy),#1f5fd6);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;flex:none}
+.big{width:84px;height:84px;font-size:34px;margin:0 auto 8px}
+.bell{width:auto;margin:0;background:var(--card);color:var(--ink);position:relative;padding:10px}
+.bell i{position:absolute;top:0;right:0;font-style:normal;font-size:11px;background:#d33f49;color:#fff;border-radius:9px;padding:0 5px}.bell i:empty{display:none}
+.bank{background:linear-gradient(135deg,#0b2a6f,#1f6be0);color:#fff;border-radius:20px;padding:20px;margin-bottom:14px}
+.bank small{color:#d5e2ff}.bank .bal{font-size:32px;font-weight:700;margin:2px 0 14px}
+.bank button{width:auto;margin:0;padding:7px 11px;background:#ffffff26;font-size:13px}
+.debit b{white-space:nowrap}.debit .line:first-child small{text-align:right;font-size:11px}
+.debit{aspect-ratio:1.6;display:flex;flex-direction:column;justify-content:space-between}
+.num{font:600 20px ui-monospace,monospace;letter-spacing:1px}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 4px}
+.icons button{background:none;color:var(--ink);font-size:12px;padding:6px 0;margin:0}
+.icons span{width:46px;height:46px;margin:0 auto 6px;border-radius:50%;background:var(--field);color:var(--pri);display:flex;align-items:center;justify-content:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats b{display:block;font-size:14px}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--field);font-size:14px}
+.row:last-child{border:0}.row .info{flex:1;min-width:0}.row .info small{display:block;font-size:12px}
+.tap{cursor:pointer}
+.dot{width:38px;height:38px;border-radius:50%;background:var(--field);display:flex;align-items:center;justify-content:center;flex:none}
+.in{color:#12965c}.out{color:#d33f49}
+.unread{border-left:4px solid var(--pri);padding-left:8px}
+.empty{text-align:center;padding:18px 8px;color:var(--mute);font-size:14px}
+.bar{height:10px;background:var(--field);border-radius:9px;overflow:hidden;margin:6px 0 10px}
+.bar i{display:block;height:100%;background:var(--pri);transition:width .5s}
+.back{margin-bottom:8px}
+.err{color:#d33f49;font-size:14px;min-height:20px;margin-top:8px}
+.pin{display:flex;gap:8px}.pin input{flex:1}.pin button{width:70px}
+label.check{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px}
+label.check input{width:20px;height:20px;margin:0;flex:none}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);max-width:430px;margin:auto;box-shadow:0 -3px 12px #0b2a6f1f}
+nav button{background:none;color:var(--mute);margin:0;font-size:12px;border-radius:0;padding:9px 0;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.on{color:var(--pri)}
+#toast{position:fixed;top:12px;left:16px;right:16px;max-width:398px;margin:auto;background:var(--navy);color:#fff;padding:13px;border-radius:12px;z-index:6;animation:in .2s}
+#toast.bad{background:#b4232d}
+.over{position:fixed;inset:0;background:#0009;display:flex;padding:20px;z-index:4;overflow:auto}
+.over .card{width:100%;max-width:390px;margin:auto;animation:in .2s}
+.welcome{min-height:calc(100vh - 110px);border-radius:24px;padding:28px 20px;color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(circle at 85% 8%,#5b9bff 0 70px,#0000 72px),radial-gradient(circle at 5% 90%,#2f78ee 0 120px,#0000 122px),linear-gradient(160deg,#0b2a6f,#1747ad)}
+.welcome button{background:#fff;color:var(--navy)}.welcome button.ghost{background:#ffffff26;color:#fff}
+.logo{width:88px;height:88px;margin:0 auto 12px;border-radius:26px;background:#fff;color:#1f5fd6;display:flex;align-items:center;justify-content:center}
+.logo svg{width:50px;height:50px}
+#splash{position:fixed;inset:0;background:linear-gradient(160deg,#0b2a6f,#1f6be0);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;font-weight:700;z-index:9}
+.spin{width:44px;height:44px;border:5px solid #ffffff50;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;margin:14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#qr{background:#fff;padding:12px;width:204px;margin:12px auto}#qr:empty{display:none}
+.note{font-size:12px;color:var(--mute);text-align:center;margin:12px 0}
+#quick{grid-template-columns:repeat(3,1fr)}
+</style>
+</head>
+<body class="light">
+<main>
+<h1>PlayVault Bank <small>Online</small></h1>
+<p><small>Virtual money only. No real money and no real bank.</small></p>
+<div class="err" id="err" role="alert">Connecting… (internet needed)</div>
+
+<form class="card" id="auth" hidden novalidate>
+  <h2>Log in or create account</h2>
+  <input id="user" maxlength="15" autocapitalize="none" placeholder="Username" aria-label="Username">
+  <input id="pass" type="password" placeholder="Password (6+ characters)" aria-label="Password">
+  <button id="loginBtn">Log in</button>
+  <p><small>New here? Fill in the two boxes above and these:</small></p>
+  <input id="name" maxlength="30" placeholder="Your name" aria-label="Your name">
+  <input id="start" inputmode="numeric" placeholder="Starting money (blank = 10,000)" aria-label="Starting money">
+  <button type="button" class="alt" id="regBtn">Create account</button>
+  <p><small>Use a new password, not one from your email or real bank.</small></p>
+</form>
+
+<div id="app" hidden>
+  <div class="bank"><small id="who"></small><div class="bal" id="bal"></div><div class="line"><span id="acc"></span><button id="copy">Copy number</button></div></div>
+  <form class="card" id="send" novalidate><h2>Send money</h2>
+    <input id="to" inputmode="numeric" maxlength="6" placeholder="Friend's account number" aria-label="Friend's account number">
+    <input id="amt" inputmode="numeric" placeholder="Amount" aria-label="Amount">
+    <input id="memo" maxlength="40" placeholder="Note (optional)" aria-label="Note">
+    <button id="sendBtn">Send</button></form>
+  <div class="card"><h2>Transactions</h2><div id="hist"></div></div>
+  <div id="owner" hidden>
+    <h2>Bank owner panel</h2>
+    <div class="card"><h2>All players</h2><div id="players"></div></div>
+    <div class="card"><h2>Latest transactions</h2><div id="allTx"></div></div>
+  </div>
+  <div class="card"><small>Your ID (needed once to become owner)</small><p id="uid"></p><button class="alt" id="copyId">Copy ID</button></div>
+  <button class="alt" id="out">Log out</button>
+</div>
+</main>
+
+<script type="module">
+const V='https://www.gstatic.com/firebasejs/10.12.2/';
+const $=id=>document.getElementById(id);
+const say=t=>{$('err').textContent=t;scrollTo(0,0)};
+const money=n=>'V$ '+Number(n).toLocaleString('en-US');
+const whole=v=>{v=v.replace(/,/g,'').trim();return /^\d+$/.test(v)?Number(v):NaN};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const config={apiKey:"AIzaSyDuLhe3kzYFpBn3LvfG35wsph8N1gBTnvk",authDomain:"playvault-21058.firebaseapp.com",projectId:"playvault-21058",storageBucket:"playvault-21058.firebasestorage.app",messagingSenderId:"40916090352",appId:"1:40916090352:web:6aff6ea8820c4bf458b135"};
+
+try{
+const [A,U,F]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
+const app=A.initializeApp(config),auth=U.getAuth(app),db=F.getFirestore(app);
+let me=null,profile=null,stops=[],registering=false,busy=false;
+const explain=e=>{const c=e.code||'';
+  if(/invalid-credential|wrong-password|user-not-found/.test(c))return 'Wrong username or password.';
+  if(/email-already-in-use/.test(c))return 'That username is taken. If it is yours, log in.';
+  if(/network|unavailable/.test(c))return 'No internet connection.';
+  if(/permission-denied/.test(c))return 'The bank refused this. An account may be frozen or banned, or the database rules are not published yet.';
+  return 'Something went wrong: '+(c||e.message);};
+const run=async fn=>{if(busy)return;busy=true;say('');try{await fn()}catch(e){say(explain(e))}busy=false};
+const email=()=>{const u=$('user').value.trim().toLowerCase();if(!/^[a-z0-9_]{3,15}$/.test(u))throw {message:'Username needs 3–15 letters, numbers or _.'};return u+'@playvault.example'};
+
+async function createProfile(name,start){
+  for(let i=0;i<4;i++){
+    const acc=String(Math.floor(100000+Math.random()*900000)),b=F.writeBatch(db);
+    b.set(F.doc(db,'accounts',acc),{uid:me.uid,name});
+    b.set(F.doc(db,'users',me.uid),{name,acc,bal:start,status:'',last:''});
+    try{return await b.commit()}catch(e){if(i===3)throw e}
+  }
+}
+$('auth').onsubmit=e=>{e.preventDefault();run(async()=>{await U.signInWithEmailAndPassword(auth,email(),$('pass').value);$('pass').value=''})};
+$('regBtn').onclick=()=>run(async()=>{
+  const mail=email(),name=$('name').value.trim(),start=$('start').value.trim()?whole($('start').value):10000;
+  if(name.length<2)return say('Enter your name.');
+  if($('pass').value.length<6)return say('Password needs at least 6 characters.');
+  if(!(start>=0&&start<=1000000))return say('Starting money must be 0 to 1,000,000.');
+  registering=true;
+  try{me=(await U.createUserWithEmailAndPassword(auth,mail,$('pass').value)).user;await createProfile(name,start);watch();$('pass').value=''}
+  finally{registering=false}
+});
+
+function stop(){stops.forEach(s=>s());stops=[]}
+function listen(ref,fn){stops.push(F.onSnapshot(ref,fn,e=>say(explain(e))))}
+function rows(box,snap){
+  box.textContent='';
+  const list=snap.docs.map(d=>d.data({serverTimestamps:'estimate'})).sort((a,b)=>b.at.toMillis()-a.at.toMillis());
+  if(!list.length)box.append(el('div','No transactions yet.','empty'));
+  list.forEach(t=>{
+    const all=box===$('allTx'),got=t.to===me.uid,r=el('div','','row'),i=el('span','','info');
+    i.append(el('span',all?t.fromName+' → '+t.toName:(got?'From '+t.fromName:'To '+t.toName)+(t.note?' ('+t.note+')':'')),el('small',t.at.toDate().toLocaleString()));
+    r.append(i,el('b',(all?'':got?'+':'−')+money(t.amt),all?'':got?'in':'out'));box.append(r);
+  });
+}
+function watch(){
+  stop();$('uid').textContent=me.uid;
+  listen(F.doc(db,'users',me.uid),async s=>{
+    if(!s.exists()){if(!registering){try{await createProfile($('user').value.trim()||'Player',10000)}catch(e){say(explain(e))}}return}
+    profile=s.data();
+    if(profile.status==='banned'){say('You have been banned by the bank owner.');stop();return U.signOut(auth)}
+    $('auth').hidden=true;$('app').hidden=false;
+    $('who').textContent=profile.name+(profile.status==='frozen'?' · FROZEN':'');$('bal').textContent=money(profile.bal);$('acc').textContent='Acct '+profile.acc;
+  });
+  listen(F.query(F.collection(db,'txs'),F.where('parties','array-contains',me.uid)),s=>rows($('hist'),s));
+  F.getDoc(F.doc(db,'admins',me.uid)).then(a=>{if(a.exists())ownerPanel()}).catch(()=>{});
+}
+
+/* writes one transfer: both balances and the record succeed together or not at all */
+function move(from,to,amt,fromName,toName,note){
+  const b=F.writeBatch(db),tx=F.doc(F.collection(db,'txs'));
+  b.set(tx,{from,to,amt,fromName,toName,note,parties:[from,to],at:F.serverTimestamp()});
+  if(from!=='bank')b.update(F.doc(db,'users',from),{bal:F.increment(-amt),last:tx.id});
+  if(to!=='bank')b.update(F.doc(db,'users',to),{bal:F.increment(amt),last:tx.id});
+  return b.commit();
+}
+$('send').onsubmit=e=>{e.preventDefault();run(async()=>{
+  const to=$('to').value.trim(),amt=whole($('amt').value);
+  if(!/^\d{6}$/.test(to))return say("Enter your friend's 6-digit account number.");
+  if(to===profile.acc)return say('That is your own account.');
+  if(!(amt>0))return say('Enter a whole amount above 0.');
+  if(profile.status)return say('Your account is frozen.');
+  if(amt>profile.bal)return say('Not enough balance.');
+  const found=await F.getDoc(F.doc(db,'accounts',to));
+  if(!found.exists())return say('No account with that number.');
+  const d=found.data();
+  if(!confirm('Send '+money(amt)+' to '+d.name+'?'))return;
+  await move(me.uid,d.uid,amt,profile.name,d.name,$('memo').value.trim());
+  $('to').value=$('amt').value=$('memo').value='';say('Sent '+money(amt)+' to '+d.name+'.');
+})};
+
+function ownerPanel(){
+  $('owner').hidden=false;
+  listen(F.collection(db,'users'),s=>{
+    const box=$('players');box.textContent='';
+    s.docs.forEach(d=>{
+      const u=d.data(),c=el('div','','row'),i=el('span','','info'),ref=F.doc(db,'users',d.id);
+      i.append(el('span',u.name+' · '+money(u.bal)),el('small',u.acc+' · '+(u.status||'active')));
+      const add=(text,fn)=>{const b=el('button',text,'small alt');b.type='button';b.onclick=()=>run(fn);i.append(b)};
+      add(u.status==='frozen'?'Unfreeze':'Freeze',()=>F.updateDoc(ref,{status:u.status==='frozen'?'':'frozen'}));
+      if(d.id!==me.uid)add(u.status==='banned'?'Unban':'Ban',async()=>{if(u.status==='banned'||confirm('Ban '+u.name+'?'))await F.updateDoc(ref,{status:u.status==='banned'?'':'banned'})});
+      add('Give',async()=>{const n=whole(prompt('Give how much?')||'');if(n>0)await move('bank',d.id,n,'Bank owner',u.name,'')});
+      add('Take',async()=>{const n=whole(prompt('Take how much?')||'');if(n>0&&n<=u.bal)await move(d.id,'bank',n,u.name,'Bank owner','');else if(n)say('They only have '+money(u.bal)+'.')});
+      c.append(i);box.append(c);
+    });
+  });
+  listen(F.query(F.collection(db,'txs'),F.orderBy('at','desc'),F.limit(20)),s=>rows($('allTx'),s));
+}
+
+const copy=t=>navigator.clipboard?navigator.clipboard.writeText(t).then(()=>say('Copied.'),()=>prompt('Copy this:',t)):prompt('Copy this:',t);
+$('copy').onclick=()=>copy(profile.acc);$('copyId').onclick=()=>copy(me.uid);
+$('out').onclick=()=>U.signOut(auth);
+U.onAuthStateChanged(auth,user=>{
+  me=user;
+  if(!user){stop();profile=null;$('app').hidden=true;$('owner').hidden=true;$('auth').hidden=false;['hist','players','allTx'].forEach(i=>$(i).textContent='');if($('err').textContent.startsWith('Connecting'))say('');return}
+  say('');if(!registering)watch();
+});
+}catch(e){say('Could not connect. Check your internet and reopen the app. ('+e.message+')')}
+</script>
+</body>
+</html>
