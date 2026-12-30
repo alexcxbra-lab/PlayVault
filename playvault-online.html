@@ -93,7 +93,7 @@ nav button.on{color:var(--pri)}
 <section class="screen" data-tab="home">
  <div class="bank"><small id="who"></small><div class="bal" id="bal"></div><div class="line"><span id="acc"></span><button type="button" id="eye">Hide</button><button type="button" id="copy">Copy number</button></div></div>
  <div class="card"><div class="stats"><div><small>In savings</small><b id="inSave"></b></div><div><small>Cashback</small><b id="cash">V$ 0</b></div><div><small>Streak</small><b id="streak"></b></div></div></div>
- <button data-go="send">Send money</button><button class="alt" data-go="bills">Pay bills</button><button class="alt" data-go="save">Savings goals</button><button class="alt" data-go="rewards">Rewards</button><button class="alt" data-go="sched">Scheduled transfers</button><button class="alt" data-go="stats">Spending and limit</button><button class="alt" data-go="statement">Monthly statement</button>
+ <button data-go="send">Send money</button><button class="alt" data-go="bills">Pay bills</button><button class="alt" data-go="save">Savings goals</button><button class="alt" data-go="request">Request money</button><button class="alt" data-go="notes" id="noteBtn">Notifications</button><button class="alt" data-go="rewards">Rewards</button><button class="alt" data-go="sched">Scheduled transfers</button><button class="alt" data-go="stats">Spending and limit</button><button class="alt" data-go="statement">Monthly statement</button>
 </section>
 <section class="screen" data-tab="send"><form class="card" id="send" novalidate><h2>Send money</h2>
  <input id="to" inputmode="numeric" maxlength="6" placeholder="Friend's account number" aria-label="Friend's account number">
@@ -115,9 +115,12 @@ nav button.on{color:var(--pri)}
 <section class="screen" data-tab="stats"><div class="card"><h2>Monthly spending limit</h2><p id="limText"></p><input id="limAmt" inputmode="numeric" placeholder="New limit (0 removes it)" aria-label="Limit"><button id="limBtn">Set limit</button></div>
  <div class="card"><h2>This month by type</h2><div id="chart"></div></div><div class="card"><h2>Last 6 months</h2><div id="trend"></div></div></section>
 <section class="screen" data-tab="statement"><div class="card"><h2>Monthly statement</h2><select id="sMonth" aria-label="Month"></select><div id="sBox"></div><button id="dlBtn">Download as CSV</button></div></section>
+<section class="screen" data-tab="request"><div class="card"><h2>Request money</h2><input id="qAcc" inputmode="numeric" maxlength="6" placeholder="Their account number" aria-label="Account number"><input id="qAmt" inputmode="numeric" placeholder="Amount" aria-label="Amount"><button id="qBtn">Send request</button></div>
+ <div class="card"><h2>Waiting requests</h2><div id="reqs"></div></div><div class="card"><h2>My QR code</h2><div id="qr"></div><small>Holds your account number.</small></div></section>
+<section class="screen" data-tab="notes"><div class="card"><h2>Notifications</h2><div id="notes"></div></div></section>
 <section class="screen" data-tab="history"><div class="card"><h2>Transactions</h2><input id="find" type="search" placeholder="Search. Tap a result for its receipt." aria-label="Search"><div id="hist"></div></div></section>
 <section class="screen" data-tab="owner"><div id="owner" hidden><h2>Bank owner panel</h2>
- <button type="button" id="bonusBtn">Bonus for everyone</button><button type="button" class="alt" id="reportBtn">Download report</button><div class="card"><h2>All players</h2><div id="players"></div></div><div class="card"><h2>Latest transactions</h2><div id="allTx"></div></div></div></section>
+ <p id="bankState"></p><button type="button" id="pauseBtn">Pause the bank</button><button type="button" class="alt" id="newsBtn">Announcement</button><button type="button" id="bonusBtn">Bonus for everyone</button><button type="button" class="alt" id="reportBtn">Download report</button><div class="card"><h2>All players</h2><div id="players"></div></div><div class="card" id="oneCard" hidden><h2 id="oneName"></h2><div id="one"></div></div><div class="card"><h2>Latest transactions</h2><div id="allTx"></div></div></div></section>
 <section class="screen" data-tab="profile"><div class="card"><small>Your ID</small><p id="uid"></p><button class="alt" id="copyId">Copy ID</button></div>
  <div class="card"><h2>Change password</h2><input id="oldPw" type="password" placeholder="Current password" aria-label="Current password"><input id="newPw" type="password" placeholder="New password (6+)" aria-label="New password"><button id="pwBtn">Change password</button></div>
  <button class="alt" id="theme">Light / dark theme</button><button class="alt" id="out">Log out</button></section>
@@ -125,6 +128,7 @@ nav button.on{color:var(--pri)}
 </div>
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module">
 const V='https://www.gstatic.com/firebasejs/10.12.2/';
 const $=id=>document.getElementById(id);
@@ -142,6 +146,7 @@ const explain=e=>{const c=e.code||'';
   if(/invalid-credential|wrong-password|user-not-found/.test(c))return 'Wrong username or password.';
   if(/email-already-in-use/.test(c))return 'That username is taken. If it is yours, log in.';
   if(/network|unavailable/.test(c))return 'No internet connection.';
+  if(/permission-denied/.test(c)&&bank.paused)return 'The bank owner has paused all money movement.';
   if(/permission-denied/.test(c))return 'The bank refused this. An account may be frozen or banned, or the database rules are not published yet.';
   return 'Something went wrong: '+(c||e.message);};
 const run=async fn=>{if(busy)return;busy=true;say('');try{await fn()}catch(e){say(explain(e))}busy=false};
@@ -168,15 +173,15 @@ $('regBtn').onclick=()=>run(async()=>{
 
 function stop(){stops.forEach(s=>s());stops=[]}
 function listen(ref,fn){stops.push(F.onSnapshot(ref,fn,e=>say(explain(e))))}
-let txs=[],players=[];
+let txs=[],players=[],reqs=[],bank={};
 function rows(box,snap){
   box.textContent='';
   const list=snap.docs.map(d=>d.data({serverTimestamps:'estimate'})).sort((a,b)=>b.at.toMillis()-a.at.toMillis());
-  if(box===$('hist')){txs=list;setTimeout(extras)}
+  if(box===$('hist')){txs=list;setTimeout(extras);setTimeout(notes)}
   if(box===$('hist'))$('cash').textContent=money(list.reduce((s,t)=>s+(t.back||0),0));
   if(!list.length)box.append(el('div','No transactions yet.','empty'));
   list.forEach(t=>{
-    const all=box===$('allTx'),got=t.to===me.uid,r=el('div','','row'),i=el('span','','info');
+    const all=box!==$('hist'),got=t.to===me.uid,r=el('div','','row'),i=el('span','','info');
     i.append(el('span',all?t.fromName+' → '+t.toName:(got?'From '+t.fromName:'To '+t.toName)+(t.note?' ('+t.note+')':'')),el('small',t.at.toDate().toLocaleString()));
     r.classList.add('tap');r.onclick=()=>alert('Receipt (virtual)\nFrom: '+t.fromName+'\nTo: '+t.toName+'\nAmount: '+money(t.amt)+(t.note?'\nNote: '+t.note:'')+'\nDate: '+t.at.toDate().toLocaleString());
     r.append(i,el('b',(all?'':got?'+':'−')+money(t.amt),all?'':got?'in':'out'));box.append(r);
@@ -189,18 +194,20 @@ function watch(){
     profile=s.data({serverTimestamps:'estimate'});
     if(profile.status==='banned'){say('You have been banned by the bank owner.');stop();return U.signOut(auth)}
     $('auth').hidden=true;$('app').hidden=false;
-    $('who').textContent=profile.name+(profile.status==='frozen'?' · FROZEN':'');$('bal').textContent=money(profile.bal);$('acc').textContent='Acct '+profile.acc;draw();extras();
+    $('who').textContent=profile.name+(profile.status==='frozen'?' · FROZEN':'');$('bal').textContent=money(profile.bal);$('acc').textContent='Acct '+profile.acc;draw();extras();notes();
   });
   listen(F.query(F.collection(db,'txs'),F.where('parties','array-contains',me.uid)),s=>rows($('hist'),s));
+  more();
   F.getDoc(F.doc(db,'admins',me.uid)).then(a=>{if(a.exists())ownerPanel()}).catch(()=>{});
 }
 
 /* writes one transfer: both balances and the record succeed together or not at all */
-function move(from,to,amt,fromName,toName,note){
+function move(from,to,amt,fromName,toName,note,also){
   const b=F.writeBatch(db),tx=F.doc(F.collection(db,'txs'));
   b.set(tx,{from,to,amt,fromName,toName,note,parties:[from,to],at:F.serverTimestamp()});
   if(from!=='bank')b.update(F.doc(db,'users',from),{bal:F.increment(-amt),last:tx.id});
   if(to!=='bank')b.update(F.doc(db,'users',to),{bal:F.increment(amt),last:tx.id});
+  if(also)also(b);
   return b.commit();
 }
 $('send').onsubmit=e=>{e.preventDefault();run(async()=>{
@@ -231,6 +238,8 @@ function ownerPanel(){
       add('Give',async()=>{const n=whole(prompt('Give how much?')||'');if(n>0)await move('bank',d.id,n,'Bank owner',u.name,'')});
       add('Take',async()=>{const n=whole(prompt('Take how much?')||'');if(n>0&&n<=u.bal)await move(d.id,'bank',n,u.name,'Bank owner','');else if(n)say('They only have '+money(u.bal)+'.')});
       add('Rename',async()=>{const n=(prompt('New name',u.name)||'').trim().slice(0,30);if(n.length<2)return;await F.updateDoc(ref,{name:n});await F.updateDoc(F.doc(db,'accounts',u.acc),{name:n})});
+      add('Message',async()=>{const m=(prompt('Message to '+u.name)||'').trim().slice(0,120);if(m){await F.updateDoc(ref,{msg:m});say('Message sent.')}});
+      add('History',async()=>{const q=await F.getDocs(F.query(F.collection(db,'txs'),F.where('parties','array-contains',d.id)));$('oneCard').hidden=false;$('oneName').textContent=u.name+"'s history";rows($('one'),q);$('oneCard').scrollIntoView()});
       c.append(i);box.append(c);
     });
   });
@@ -242,7 +251,7 @@ $('copy').onclick=()=>copy(profile.acc);$('copyId').onclick=()=>copy(me.uid);
 $('out').onclick=()=>U.signOut(auth);
 U.onAuthStateChanged(auth,user=>{
   me=user;
-  if(!user){stop();profile=null;txs=[];players=[];$('app').hidden=true;$('owner').hidden=true;$('ownerNav').hidden=true;document.querySelectorAll('[data-tab]').forEach(s=>s.hidden=s.dataset.tab!=='home');$('cash').textContent='V$ 0';$('auth').hidden=false;['hist','players','allTx'].forEach(i=>$(i).textContent='');if($('err').textContent.startsWith('Connecting'))say('');return}
+  if(!user){stop();profile=null;txs=[];players=[];reqs=[];bank={};$('qr').textContent='';$('one').textContent='';$('oneCard').hidden=true;$('app').hidden=true;$('owner').hidden=true;$('ownerNav').hidden=true;document.querySelectorAll('[data-tab]').forEach(s=>s.hidden=s.dataset.tab!=='home');$('cash').textContent='V$ 0';$('auth').hidden=false;['hist','players','allTx'].forEach(i=>$(i).textContent='');if($('err').textContent.startsWith('Connecting'))say('');return}
   say('');if(!registering)watch();
 });
 
@@ -362,7 +371,7 @@ $('xBtn').onclick=()=>{
   if(!confirm('Schedule '+money(amt)+' to '+acc+'?'))return;
   keep('sched',[...(load().sched||[]),{id:Date.now(),acc,amt,at,repeat:$('xRep').value}]);say('Scheduled.');
 };
-setInterval(()=>{if(!me||!profile||busy)return;const list=load().sched||[],x=list.find(y=>y.at<=Date.now());if(!x)return;
+setInterval(()=>{if(!me||!profile||busy||bank.paused)return;const list=load().sched||[],x=list.find(y=>y.at<=Date.now());if(!x)return;
   run(async()=>{
     const f=await F.getDoc(F.doc(db,'accounts',x.acc));
     const d=new Date(x.at);do{if(x.repeat==='Daily')d.setDate(d.getDate()+1);else if(x.repeat==='Weekly')d.setDate(d.getDate()+7);else d.setMonth(d.getMonth()+1)}while(x.repeat!=='Once'&&d<=Date.now());
@@ -380,6 +389,45 @@ $('pwBtn').onclick=()=>run(async()=>{
 });
 $('bonusBtn').onclick=()=>run(async()=>{const n=whole(prompt('Give everyone how much?')||'');if(!(n>0)||!confirm('Give '+money(n)+' to every player?'))return;for(const u of players)if(u.status!=='banned')await move('bank',u.id,n,'Bank bonus',u.name,'');say('Bonus given.')});
 $('reportBtn').onclick=()=>file('playvault-players.csv',[['Account','Name','Status','Balance','Saved'],...players.map(u=>[u.acc,u.name,u.status||'active',u.bal,u.saved||0])]);
+
+function more(){
+  listen(F.doc(db,'config','bank'),s=>{bank=s.data()||{};$('bankState').textContent=bank.paused?'Bank status: PAUSED':'Bank status: open';$('pauseBtn').textContent=bank.paused?'Open the bank':'Pause the bank';notes()});
+  listen(F.query(F.collection(db,'reqs'),F.where('parties','array-contains',me.uid)),s=>{reqs=s.docs.map(d=>({id:d.id,...d.data()}));notes()});
+}
+function notes(){
+  if(!me||!profile)return;
+  if(!$('qr').firstChild&&window.QRCode)new QRCode($('qr'),{text:'PlayVault account '+profile.acc,width:180,height:180});
+  const rq=$('reqs');rq.textContent='';
+  reqs.forEach(r=>{const ref=F.doc(db,'reqs',r.id);
+    if(r.to===me.uid)line(rq,r.fromName+' asks for '+money(r.amt),['Pay',()=>run(async()=>{
+      if(!active())return;if(r.amt>profile.bal)return say('Not enough balance.');if(over(r.amt))return say('This would pass your monthly limit.');
+      if(!confirm('Pay '+money(r.amt)+' to '+r.fromName+'?'))return;
+      await move(me.uid,r.from,r.amt,profile.name,r.fromName,'request',b=>b.delete(ref));say('Paid.');
+    })],['Decline',()=>run(()=>F.deleteDoc(ref))]);
+    else line(rq,'You asked '+r.toName+' for '+money(r.amt),['Cancel',()=>run(()=>F.deleteDoc(ref))]);
+  });
+  if(!reqs.length)rq.append(el('div','No waiting requests.','empty'));
+  const box=$('notes');box.textContent='';
+  if(bank.paused)line(box,'The bank is paused. Money cannot move.');
+  if(bank.news)line(box,'📢 '+bank.news);
+  if(profile.msg)line(box,'Bank owner: '+profile.msg);
+  const waiting=reqs.filter(r=>r.to===me.uid);
+  waiting.forEach(r=>line(box,r.fromName+' asks for '+money(r.amt),['Open',()=>go('request')]));
+  txs.filter(t=>t.to===me.uid).slice(0,10).forEach(t=>line(box,'Received '+money(t.amt)+' from '+t.fromName));
+  if(!box.children.length)box.append(el('div','No notifications.','empty'));
+  $('noteBtn').textContent='Notifications'+(waiting.length?' ('+waiting.length+' waiting)':'');
+}
+$('qBtn').onclick=()=>run(async()=>{
+  const acc=$('qAcc').value.trim(),amt=whole($('qAmt').value);
+  if(!/^\d{6}$/.test(acc)||acc===profile.acc||!(amt>0))return say("Enter a friend's account number and an amount.");
+  if(!active())return;
+  const f=await F.getDoc(F.doc(db,'accounts',acc));if(!f.exists())return say('No account with that number.');
+  const d=f.data();
+  await F.addDoc(F.collection(db,'reqs'),{from:me.uid,to:d.uid,fromName:profile.name,toName:d.name,amt,parties:[me.uid,d.uid]});
+  $('qAcc').value=$('qAmt').value='';say('Request sent to '+d.name+'.');
+});
+$('pauseBtn').onclick=()=>run(async()=>{if(confirm(bank.paused?'Open the bank?':'Pause all player payments?'))await F.setDoc(F.doc(db,'config','bank'),{paused:!bank.paused},{merge:true})});
+$('newsBtn').onclick=()=>run(async()=>{const m=prompt('Announcement to everyone (leave empty to remove)',bank.news||'');if(m===null)return;await F.setDoc(F.doc(db,'config','bank'),{news:m.trim().slice(0,160)},{merge:true});say('Saved.')});
 }catch(e){say('Could not connect. Check your internet and reopen the app. ('+e.message+')')}
 </script>
 </body>
